@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit + API tests
+        run: pytest -q
+      - name: RAG quality gate (fails the build if metrics drop)
+        run: python eval/run_eval.py
+      - name: Upload eval results
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval/results.json
+
+  docker:
+    needs: test-and-evaluate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t responsible-rag:ci .
+      - name: Smoke test container
+        run: |
+          docker run -d -p 8000:8000 --name rag responsible-rag:ci
+          for i in $(seq 1 20); do curl -fs localhost:8000/health && break || sleep 2; done
+          curl -fs -X POST localhost:8000/ask -H 'Content-Type: application/json' \
+            -d '{"question":"How long must passwords be?"}'

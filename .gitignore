@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+storage/
+mlruns/
+.pytest_cache/
+eval/results.json
+.env
+mlflow.db
+cmdss
