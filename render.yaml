@@ -1,0 +1,10 @@
+# One-click deploy on Render (free tier): New + > Blueprint > pick this repo
+services:
+  - type: web
+    name: responsible-rag
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_BACKEND
+        value: extractive

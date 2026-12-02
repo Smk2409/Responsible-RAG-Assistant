@@ -1,0 +1,2 @@
+# Optional: real semantic embeddings (downloads a model; larger image)
+sentence-transformers>=2.7
